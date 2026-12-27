@@ -312,6 +312,7 @@ body {
   padding: 24px 32px;
   max-width: 1120px;
   width: 100%;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -566,6 +567,7 @@ body {
   display: flex;
   flex-direction: column;
   gap: 4px;
+  min-width: 0;
   padding: 12px 13px;
   border-radius: 10px;
   background: var(--surface-2);
