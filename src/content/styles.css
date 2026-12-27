@@ -1,0 +1,142 @@
+/* YouTube Kapsamlı Filtre — İçerik Stilleri */
+
+/* 1. Tamamen Gizle Modu */
+[data-ytf-state="hidden"] {
+  display: none !important;
+}
+
+/* Home sayfasında tüm kartları gizlenen boş ytd-rich-grid-row satırlarını kaldır */
+html.ytf-home-hide-active
+  ytd-browse[page-subtype="home"]
+  ytd-rich-grid-row:has(ytd-rich-item-renderer):not(
+    :has(ytd-rich-item-renderer:not([data-ytf-state="hidden"]))
+  ) {
+  display: none !important;
+}
+
+/* 2. Bulanıklaştır Modu */
+[data-ytf-state="blurred"],
+[data-ytf-state="revealed"] {
+  position: relative !important;
+}
+
+[data-ytf-state="blurred"] > :not(.ytf-blur-overlay) {
+  filter: blur(8px) saturate(0.45) !important;
+  opacity: 0.32 !important;
+  pointer-events: none !important;
+  user-select: none !important;
+  transition: filter 160ms ease, opacity 160ms ease;
+}
+
+[data-ytf-state="revealed"] > :not(.ytf-blur-overlay) {
+  filter: none !important;
+  opacity: 1 !important;
+  transition: filter 160ms ease, opacity 160ms ease;
+}
+
+.ytf-blur-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  pointer-events: auto;
+  box-sizing: border-box;
+}
+
+.ytf-blur-overlay--revealed {
+  inset: 6px 6px auto auto;
+  padding: 0;
+  pointer-events: none;
+}
+
+.ytf-blur-overlay--revealed .ytf-btn {
+  pointer-events: auto;
+}
+
+.ytf-blur-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  max-width: 92%;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.92);
+  color: #0f0f0f;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.16);
+  backdrop-filter: blur(6px);
+  text-align: center;
+  font-family: "Roboto", system-ui, -apple-system, sans-serif;
+}
+
+html[dark] .ytf-blur-card,
+html[dark="true"] .ytf-blur-card {
+  background: rgba(24, 24, 27, 0.92);
+  color: #f4f4f5;
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.55);
+}
+
+.ytf-blur-badge {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.35;
+  word-break: break-word;
+  max-width: 240px;
+}
+
+.ytf-btn {
+  appearance: none;
+  border: none;
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: "Roboto", system-ui, -apple-system, sans-serif;
+  transition: transform 120ms ease, background-color 120ms ease, opacity 120ms ease;
+}
+
+.ytf-btn:active {
+  transform: scale(0.96);
+}
+
+.ytf-btn--reveal {
+  background: #e11d48;
+  color: #ffffff;
+}
+
+.ytf-btn--reveal:hover {
+  background: #be123c;
+}
+
+.ytf-btn--rehide {
+  background: rgba(15, 15, 15, 0.84);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  font-size: 11px;
+  padding: 4px 9px;
+}
+
+.ytf-btn--rehide:hover {
+  background: #e11d48;
+}
+
+/* Yan öneriler (kompakt yatay kartlar) için daha derli toplu overlay */
+#related .ytf-blur-card {
+  flex-direction: row;
+  padding: 6px 10px;
+  gap: 8px;
+}
+
+#related .ytf-blur-badge {
+  font-size: 11px;
+  max-width: 170px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

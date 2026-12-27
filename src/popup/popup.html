@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="system">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YouTube Kapsamlı Filtre</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="brand">
+        <img src="../../icons/icon48.png" alt="Logo" class="brand-icon" />
+        <div>
+          <h1 class="brand-title">YouTube Filtre</h1>
+          <span id="status-subtitle" class="brand-sub">Aktif</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button type="button" id="theme-toggle" class="icon-btn" title="Tema: Sistem (değiştirmek için tıklayın)">
+          <span id="theme-icon">🌓</span>
+        </button>
+        <label class="switch" title="Eklentiyi Aç / Kapat">
+          <input type="checkbox" id="master-toggle" />
+          <span class="slider"></span>
+        </label>
+      </div>
+    </header>
+
+    <main id="controls-body" class="body">
+      <section class="card">
+        <label class="field-label" for="profile-select">Aktif Profil</label>
+        <select id="profile-select" class="select"></select>
+        <div id="profile-desc" class="profile-desc"></div>
+      </section>
+
+      <section class="card grid-2">
+        <div>
+          <span class="field-label">Aktif Alanlar</span>
+          <div class="chip-row">
+            <button type="button" class="chip" id="surface-home">Ana Sayfa</button>
+            <button type="button" class="chip" id="surface-watch">Yan Öneriler</button>
+          </div>
+        </div>
+        <div>
+          <span class="field-label">Müdahale Modu</span>
+          <div class="segmented">
+            <button type="button" class="seg-btn" id="mode-hide">Gizle</button>
+            <button type="button" class="seg-btn" id="mode-blur">Bulanık</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- İçerik Türleri -->
+      <section class="card">
+        <div class="card-head">
+          <span class="field-label">İçerik Türleri</span>
+          <div class="mini-seg" id="ct-mode-seg">
+            <button type="button" class="mini-seg-btn" data-ct-mode="blacklist">Kara Liste</button>
+            <button type="button" class="mini-seg-btn" data-ct-mode="whitelist">Beyaz Liste</button>
+          </div>
+        </div>
+        <div class="chip-grid">
+          <button type="button" class="chip" data-ct="hideShorts">Shorts</button>
+          <button type="button" class="chip" data-ct="hideLive">Canlı</button>
+          <button type="button" class="chip" data-ct="hideLiveReplays">Canlı Tekrarı</button>
+          <button type="button" class="chip" data-ct="hideUpcoming">Yaklaşan</button>
+          <button type="button" class="chip" data-ct="hideMix">Mix / Liste</button>
+          <button type="button" class="chip" data-ct="hideWatched">İzlenmiş</button>
+          <button type="button" class="chip" data-ct="hideMembersOnly">Üyelere Özel</button>
+        </div>
+      </section>
+
+      <!-- Video Uzunluğu (Süre) -->
+      <section class="card">
+        <div class="card-head">
+          <span class="field-label">Video Uzunluğu (dk)</span>
+          <div class="mini-seg" id="dur-mode-seg">
+            <button type="button" class="mini-seg-btn" data-dur-mode="blacklist">Kara Liste</button>
+            <button type="button" class="mini-seg-btn" data-dur-mode="whitelist">Beyaz Liste</button>
+          </div>
+        </div>
+        <div class="dur-inputs">
+          <input type="number" id="quick-min-dur" class="input input-sm" min="0" step="1" placeholder="Min dk" />
+          <span class="dash">–</span>
+          <input type="number" id="quick-max-dur" class="input input-sm" min="0" step="1" placeholder="Max dk" />
+        </div>
+        <div class="preset-chips">
+          <button type="button" class="preset-chip" data-dur-preset="45+">45 dk üstü</button>
+          <button type="button" class="preset-chip" data-dur-preset="50-">50 dk altı</button>
+          <button type="button" class="preset-chip" data-dur-preset="20-">20 dk altı</button>
+          <button type="button" class="preset-chip preset-clear" data-dur-preset="clear">Temizle</button>
+        </div>
+        <div id="dur-summary" class="mini-summary"></div>
+      </section>
+
+      <!-- Kategori Filtresi -->
+      <section class="card">
+        <div class="card-head">
+          <span class="field-label">Kategoriler</span>
+          <div class="mini-seg" id="cat-mode-seg">
+            <button type="button" class="mini-seg-btn" data-cat-mode="blacklist">Kara Liste</button>
+            <button type="button" class="mini-seg-btn" data-cat-mode="whitelist">Beyaz Liste</button>
+          </div>
+        </div>
+        <div id="category-chips" class="cat-wrap"></div>
+      </section>
+
+      <!-- Hızlı Anahtar Kelime -->
+      <section class="card">
+        <label class="field-label" for="quick-keyword">Hızlı Kara Liste Ekle</label>
+        <form id="quick-keyword-form" class="inline-form">
+          <input
+            type="text"
+            id="quick-keyword"
+            class="input"
+            placeholder="Kelime veya ifade yazın..."
+            autocomplete="off"
+          />
+          <button type="submit" class="btn btn-primary">Ekle</button>
+        </form>
+        <div id="quick-feedback" class="feedback" aria-live="polite"></div>
+      </section>
+
+      <!-- Canlı İstatistik -->
+      <section class="card stats-card">
+        <div class="stats-header">
+          <span class="field-label" id="stats-surface-label">Aktif Sekme İstatistiği</span>
+          <button type="button" id="rescan-btn" class="link-btn" title="Sayfayı yeniden tara">Yenile</button>
+        </div>
+        <div class="stats-main">
+          <span id="stats-filtered" class="stats-big">0</span>
+          <span id="stats-desc" class="stats-desc">video filtrelendi</span>
+        </div>
+        <div id="stats-breakdown" class="stats-breakdown"></div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <button type="button" id="open-options-btn" class="btn btn-secondary btn-full">
+        Kapsamlı Ayarlar, Regex, Metrikler &amp; Profiller
+      </button>
+    </footer>
+  </div>
+
+  <script src="../shared/categories.js"></script>
+  <script src="../shared/defaults.js"></script>
+  <script src="../shared/parsers.js"></script>
+  <script src="../shared/filter-engine.js"></script>
+  <script src="../shared/storage.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

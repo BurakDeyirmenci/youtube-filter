@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="system">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YouTube Kapsamlı Filtre — Ayarlar &amp; Profiller</title>
+  <link rel="stylesheet" href="options.css" />
+</head>
+<body>
+  <div class="layout">
+    <!-- Sol Kenar Çubuğu: Tema, Profiller ve Yedekleme -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <img src="../../icons/icon48.png" alt="Logo" class="brand-icon" />
+        <div>
+          <h1>YouTube Filtre</h1>
+          <span class="version">v1.2.0</span>
+        </div>
+      </div>
+
+      <div class="global-toggle-box">
+        <div>
+          <div class="toggle-title">Eklenti Durumu</div>
+          <div id="global-status-text" class="toggle-sub">Aktif</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="global-enabled" />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="section-head"><span>Görünüm Teması</span></div>
+        <div class="theme-seg">
+          <button type="button" class="theme-btn" data-theme-choice="system">🌓 Sistem</button>
+          <button type="button" class="theme-btn" data-theme-choice="light">☀️ Açık</button>
+          <button type="button" class="theme-btn" data-theme-choice="dark">🌙 Koyu</button>
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="section-head">
+          <span>Filtre Profilleri</span>
+          <button type="button" id="add-profile-btn" class="btn-mini">+ Yeni</button>
+        </div>
+        <ul id="profile-list" class="profile-list"></ul>
+        <div class="profile-actions">
+          <button type="button" id="duplicate-profile-btn" class="btn btn-ghost btn-sm">Çoğalt</button>
+          <button type="button" id="rename-profile-btn" class="btn btn-ghost btn-sm">Ad Değiştir</button>
+          <button type="button" id="delete-profile-btn" class="btn btn-danger-ghost btn-sm">Sil</button>
+        </div>
+        <button type="button" id="restore-builtins-btn" class="btn btn-ghost btn-sm btn-full">
+          Eksik Hazır Profilleri Ekle
+        </button>
+      </div>
+
+      <div class="sidebar-section backup-section">
+        <div class="section-head">
+          <span>JSON Yedekleme</span>
+        </div>
+        <div class="import-mode-row">
+          <label class="radio-pill">
+            <input type="radio" name="import-mode" value="merge" checked />
+            <span>Birleştir</span>
+          </label>
+          <label class="radio-pill">
+            <input type="radio" name="import-mode" value="replace" />
+            <span>Üzerine Yaz</span>
+          </label>
+        </div>
+        <div class="backup-buttons">
+          <button type="button" id="export-json-btn" class="btn btn-secondary btn-sm">Dışa Aktar</button>
+          <button type="button" id="import-json-btn" class="btn btn-secondary btn-sm">İçe Aktar</button>
+          <input type="file" id="import-file-input" accept=".json,application/json" hidden />
+        </div>
+      </div>
+    </aside>
+
+    <!-- Ana İçerik Alanı -->
+    <main class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <div>
+            <div class="topbar-title-row">
+              <h2 id="editing-profile-name">Varsayılan</h2>
+              <span id="active-badge" class="badge badge-active">YouTube'da Aktif</span>
+              <button type="button" id="activate-profile-btn" class="btn btn-primary btn-sm" hidden>
+                Bu Profili Aktif Yap
+              </button>
+            </div>
+            <p id="editing-profile-desc" class="topbar-desc"></p>
+          </div>
+        </div>
+        <div id="save-toast" class="save-toast" aria-live="polite"></div>
+      </header>
+
+      <nav class="tabs" role="tablist">
+        <button type="button" class="tab active" data-tab="general">Genel &amp; Görünüm</button>
+        <button type="button" class="tab" data-tab="keywords">Anahtar Kelime &amp; Regex</button>
+        <button type="button" class="tab" data-tab="categories">Kategoriler</button>
+        <button type="button" class="tab" data-tab="metrics">Süre, İzlenme &amp; Tarih</button>
+        <button type="button" class="tab" data-tab="content-types">İçerik Türleri</button>
+      </nav>
+
+      <!-- TAB 1: Genel & Görünüm -->
+      <section class="tab-panel active" id="tab-general">
+        <div class="panel-card">
+          <h3>Aktif YouTube Alanları</h3>
+          <p class="hint">Bu profil hangi YouTube sayfalarında filtreleme uygulasın? Arama ve Abonelikler etkilenmez.</p>
+          <div class="toggle-list">
+            <label class="toggle-row">
+              <div>
+                <strong>Ana Sayfa (Home Feed)</strong>
+                <span>youtube.com ana akışındaki video kartları ve Shorts rafları</span>
+              </div>
+              <span class="switch">
+                <input type="checkbox" id="opt-surface-home" />
+                <span class="slider"></span>
+              </span>
+            </label>
+            <label class="toggle-row">
+              <div>
+                <strong>Video Yan Önerileri (Up Next)</strong>
+                <span>Video izleme sayfasının sağ sütunundaki önerilen videolar (oynatma listesi etkilenmez)</span>
+              </div>
+              <span class="switch">
+                <input type="checkbox" id="opt-surface-watch" />
+                <span class="slider"></span>
+              </span>
+            </label>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <h3>Filtrelenen Videolara Müdahale Modu</h3>
+          <div class="mode-cards">
+            <label class="mode-card">
+              <input type="radio" name="display-mode" value="hide" />
+              <div class="mode-card-body">
+                <strong>Tamamen Gizle</strong>
+                <span>Filtreye takılan videolar akıştan kaldırılır ve boşluk bırakmaz.</span>
+              </div>
+            </label>
+            <label class="mode-card">
+              <input type="radio" name="display-mode" value="blur" />
+              <div class="mode-card-body">
+                <strong>Bulanıklaştır &amp; Sebep Göster</strong>
+                <span>Kartlar bulanıklaşır, eşleşen kural etiketi görünür ve isteğe bağlı açılabilir.</span>
+              </div>
+            </label>
+          </div>
+
+          <div id="blur-options-box" class="sub-box">
+            <label class="toggle-row">
+              <div>
+                <strong>Filtreleme Sebebini Göster</strong>
+                <span>Bulanık kart üzerinde hangi kuralın eşleştiğini etiket olarak göster</span>
+              </div>
+              <span class="switch">
+                <input type="checkbox" id="opt-blur-reason" />
+                <span class="slider"></span>
+              </span>
+            </label>
+            <label class="toggle-row">
+              <div>
+                <strong>Tek Tıkla "Göster" Butonu</strong>
+                <span>İstediğiniz videoyu geçici olarak açıp tekrar gizleyebilme</span>
+              </div>
+              <span class="switch">
+                <input type="checkbox" id="opt-blur-reveal" />
+                <span class="slider"></span>
+              </span>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: Anahtar Kelime & Regex -->
+      <section class="tab-panel" id="tab-keywords">
+        <div class="two-col">
+          <!-- Kara Liste -->
+          <div class="panel-card">
+            <div class="card-head-row">
+              <div>
+                <h3>Kara Liste (Engelle)</h3>
+                <p class="hint">Başlığı eşleşen videolar filtrelenir. Türkçe harf (`İ`/`i`, `I`/`ı`) uyumludur.</p>
+              </div>
+              <span id="blacklist-count" class="count-pill">0</span>
+            </div>
+            <form id="blacklist-form" class="rule-add-form">
+              <input type="text" id="blacklist-input" class="input" placeholder="Kelime veya Regex deseni..." />
+              <label class="checkbox-pill" title="Düzenli İfade (Regex) olarak değerlendir">
+                <input type="checkbox" id="blacklist-regex" />
+                <span>Regex</span>
+              </label>
+              <button type="submit" class="btn btn-primary">Ekle</button>
+            </form>
+            <div id="blacklist-validation" class="validation-msg"></div>
+            <ul id="blacklist-items" class="rule-list"></ul>
+          </div>
+
+          <!-- Beyaz Liste -->
+          <div class="panel-card">
+            <div class="card-head-row">
+              <div>
+                <h3>Beyaz Liste (İzin Ver)</h3>
+                <p class="hint">İstisna tanımlayın veya Odak Modu için sadece seçtiğiniz konuları görün.</p>
+              </div>
+              <span id="whitelist-count" class="count-pill">0</span>
+            </div>
+
+            <div class="wl-mode-box">
+              <label class="radio-line">
+                <input type="radio" name="whitelist-mode" value="override" />
+                <div>
+                  <strong>İstisna Modu (Override)</strong>
+                  <span>Eşleşen videolar diğer kara liste/metrik/kategori kurallarından muaf tutulur.</span>
+                </div>
+              </label>
+              <label class="radio-line">
+                <input type="radio" name="whitelist-mode" value="strict" />
+                <div>
+                  <strong>Sadece Eşleşenleri Göster (Odak)</strong>
+                  <span>Beyaz liste doluyken yalnızca buradaki kurallarla eşleşen videolar gösterilir.</span>
+                </div>
+              </label>
+            </div>
+
+            <form id="whitelist-form" class="rule-add-form">
+              <input type="text" id="whitelist-input" class="input" placeholder="Kelime veya Regex deseni..." />
+              <label class="checkbox-pill" title="Düzenli İfade (Regex) olarak değerlendir">
+                <input type="checkbox" id="whitelist-regex" />
+                <span>Regex</span>
+              </label>
+              <button type="submit" class="btn btn-primary">Ekle</button>
+            </form>
+            <div id="whitelist-validation" class="validation-msg"></div>
+            <ul id="whitelist-items" class="rule-list"></ul>
+          </div>
+        </div>
+
+        <!-- Canlı Kural Test Alanı -->
+        <div class="panel-card sandbox-card">
+          <h3>Canlı Kural Test Alanı</h3>
+          <p class="hint">Örnek video bilgisi girerek bu profilin vereceği kararı ve algılanan kategorileri anında görün.</p>
+          <div class="sandbox-grid">
+            <input type="text" id="test-title" class="input" placeholder="Örnek video başlığı (örn: Elden Ring Boss Rehberi)" />
+            <input type="text" id="test-channel" class="input" placeholder="Kanal adı (örn: Oyun Kanalı)" />
+            <input type="text" id="test-duration" class="input" placeholder="Süre (örn: 48:20)" />
+            <input type="text" id="test-views" class="input" placeholder="İzlenme (örn: 45 B görüntüleme)" />
+            <input type="text" id="test-age" class="input" placeholder="Tarih (örn: 2 gün önce yayınlandı)" />
+          </div>
+          <div class="sandbox-flags">
+            <label class="checkbox-pill"><input type="checkbox" id="test-shorts" /><span>Shorts</span></label>
+            <label class="checkbox-pill"><input type="checkbox" id="test-live" /><span>Canlı</span></label>
+            <label class="checkbox-pill"><input type="checkbox" id="test-replay" /><span>Canlı Tekrarı</span></label>
+            <label class="checkbox-pill"><input type="checkbox" id="test-mix" /><span>Mix</span></label>
+            <label class="checkbox-pill"><input type="checkbox" id="test-watched" /><span>İzlenmiş (%80)</span></label>
+            <label class="checkbox-pill"><input type="checkbox" id="test-members" /><span>Üyelere Özel</span></label>
+          </div>
+          <div id="test-detected-cats" class="hint"></div>
+          <div id="test-result" class="test-result allow">Test etmek için yukarıdaki alanları doldurun.</div>
+        </div>
+      </section>
+
+      <!-- TAB 3: Kategoriler -->
+      <section class="tab-panel" id="tab-categories">
+        <div class="panel-card">
+          <div class="card-head-row">
+            <div>
+              <h3>Kategori Filtresi</h3>
+              <p class="hint">Video başlığı, kanal adı ve kart ipuçlarına göre otomatik TR+EN kategori tespiti yapılır.</p>
+            </div>
+            <button type="button" id="clear-categories-btn" class="btn btn-ghost btn-sm">Seçimi Temizle</button>
+          </div>
+
+          <div class="mode-switch-bar">
+            <span class="mode-switch-label">Filtre Yönü:</span>
+            <div class="bl-wl-seg" id="opt-cat-mode">
+              <button type="button" class="bl-wl-btn" data-mode="blacklist">Kara Liste (Seçilenleri Engelle)</button>
+              <button type="button" class="bl-wl-btn" data-mode="whitelist">Beyaz Liste (Sadece Seçilenleri Göster)</button>
+            </div>
+          </div>
+
+          <div id="category-grid" class="category-grid"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: Süre, İzlenme & Tarih -->
+      <section class="tab-panel" id="tab-metrics">
+        <!-- Video Uzunluğu -->
+        <div class="panel-card">
+          <div class="card-head-row">
+            <div>
+              <h3>Video Uzunluğu / Süre (Dakika)</h3>
+              <p class="hint">İster izin verilen aralık (Beyaz Liste) ister engellenecek aralık (Kara Liste) belirleyin.</p>
+            </div>
+            <div class="bl-wl-seg" id="opt-dur-mode">
+              <button type="button" class="bl-wl-btn" data-mode="blacklist">Kara Liste (Engelle)</button>
+              <button type="button" class="bl-wl-btn" data-mode="whitelist">Beyaz Liste (Sadece Bu Aralık)</button>
+            </div>
+          </div>
+          <div class="metric-inputs">
+            <label class="input-group">
+              <span>Minimum Süre (dk)</span>
+              <input type="number" id="opt-min-duration" class="input" min="0" step="0.5" placeholder="Sınır yok" />
+            </label>
+            <label class="input-group">
+              <span>Maksimum Süre (dk)</span>
+              <input type="number" id="opt-max-duration" class="input" min="0" step="0.5" placeholder="Sınır yok" />
+            </label>
+          </div>
+          <div class="preset-row">
+            <button type="button" class="preset-btn" data-preset="dur" data-min="45" data-max="">45 dk üstü</button>
+            <button type="button" class="preset-btn" data-preset="dur" data-min="" data-max="50">50 dk altı</button>
+            <button type="button" class="preset-btn" data-preset="dur" data-min="30" data-max="">30 dk üstü</button>
+            <button type="button" class="preset-btn" data-preset="dur" data-min="5" data-max="30">5 – 30 dk</button>
+            <button type="button" class="preset-btn" data-preset="dur" data-min="" data-max="20">20 dk altı</button>
+            <button type="button" class="preset-btn preset-clear" data-preset="dur" data-min="" data-max="">Temizle</button>
+          </div>
+          <div id="summary-duration" class="rule-summary"></div>
+        </div>
+
+        <!-- İzlenme Sayısı -->
+        <div class="panel-card">
+          <div class="card-head-row">
+            <div>
+              <h3>İzlenme Sayısı</h3>
+              <p class="hint">Türkçe (B / Mn / Mr) ve İngilizce (K / M / B) izlenme etiketleri otomatik çözümlenir.</p>
+            </div>
+            <div class="bl-wl-seg" id="opt-views-mode">
+              <button type="button" class="bl-wl-btn" data-mode="blacklist">Kara Liste (Engelle)</button>
+              <button type="button" class="bl-wl-btn" data-mode="whitelist">Beyaz Liste (Sadece Bu Aralık)</button>
+            </div>
+          </div>
+          <div class="metric-inputs">
+            <label class="input-group">
+              <span>Minimum İzlenme</span>
+              <input type="number" id="opt-min-views" class="input" min="0" step="100" placeholder="Sınır yok" />
+            </label>
+            <label class="input-group">
+              <span>Maksimum İzlenme</span>
+              <input type="number" id="opt-max-views" class="input" min="0" step="100" placeholder="Sınır yok" />
+            </label>
+          </div>
+          <div class="preset-row">
+            <button type="button" class="preset-btn" data-preset="views" data-min="1000" data-max="">1 B ve üzeri</button>
+            <button type="button" class="preset-btn" data-preset="views" data-min="10000" data-max="">10 B ve üzeri</button>
+            <button type="button" class="preset-btn" data-preset="views" data-min="100000" data-max="">100 B ve üzeri</button>
+            <button type="button" class="preset-btn" data-preset="views" data-min="" data-max="10000">10 B ve altı</button>
+            <button type="button" class="preset-btn" data-preset="views" data-min="" data-max="1000000">1 Mn ve altı</button>
+            <button type="button" class="preset-btn preset-clear" data-preset="views" data-min="" data-max="">Temizle</button>
+          </div>
+          <div id="summary-views" class="rule-summary"></div>
+        </div>
+
+        <!-- Yayın Tarihi / Yaşı -->
+        <div class="panel-card">
+          <div class="card-head-row">
+            <div>
+              <h3>Yayın Tarihi / Yaşı (Gün)</h3>
+              <p class="hint">Örn. Beyaz Listede Maksimum 30 gün = yalnızca son 1 aydaki videolar; Kara Listede Minimum 365 gün = 1 yıldan eskileri engelle.</p>
+            </div>
+            <div class="bl-wl-seg" id="opt-age-mode">
+              <button type="button" class="bl-wl-btn" data-mode="blacklist">Kara Liste (Engelle)</button>
+              <button type="button" class="bl-wl-btn" data-mode="whitelist">Beyaz Liste (Sadece Bu Aralık)</button>
+            </div>
+          </div>
+          <div class="metric-inputs">
+            <label class="input-group">
+              <span>Minimum Yaş (gün)</span>
+              <input type="number" id="opt-min-age" class="input" min="0" step="1" placeholder="Sınır yok" />
+            </label>
+            <label class="input-group">
+              <span>Maksimum Yaş (gün)</span>
+              <input type="number" id="opt-max-age" class="input" min="0" step="1" placeholder="Sınır yok" />
+            </label>
+          </div>
+          <div class="preset-row">
+            <button type="button" class="preset-btn" data-preset="age" data-min="" data-max="1">Son 24 saat (1g)</button>
+            <button type="button" class="preset-btn" data-preset="age" data-min="" data-max="7">Son 1 hafta (7g)</button>
+            <button type="button" class="preset-btn" data-preset="age" data-min="" data-max="30">Son 1 ay (30g)</button>
+            <button type="button" class="preset-btn" data-preset="age" data-min="" data-max="365">Son 1 yıl (365g)</button>
+            <button type="button" class="preset-btn" data-preset="age" data-min="365" data-max="">1 yıldan eski</button>
+            <button type="button" class="preset-btn preset-clear" data-preset="age" data-min="" data-max="">Temizle</button>
+          </div>
+          <div id="summary-age" class="rule-summary"></div>
+        </div>
+      </section>
+
+      <!-- TAB 5: İçerik Türleri -->
+      <section class="tab-panel" id="tab-content-types">
+        <div class="panel-card">
+          <div class="card-head-row">
+            <div>
+              <h3>İçerik Türü Filtreleri</h3>
+              <p class="hint">Seçilen türleri Kara Listede engelleyebilir veya Beyaz Listede yalnızca o türleri gösterebilirsiniz.</p>
+            </div>
+            <div class="bl-wl-seg" id="opt-ct-mode">
+              <button type="button" class="bl-wl-btn" data-mode="blacklist">Kara Liste (Engelle)</button>
+              <button type="button" class="bl-wl-btn" data-mode="whitelist">Beyaz Liste (Sadece Bunlar)</button>
+            </div>
+          </div>
+
+          <div class="toggle-list">
+            <label class="toggle-row">
+              <div>
+                <strong>Shorts İçerikleri</strong>
+                <span>Ana sayfadaki Shorts rafları ve tekil Shorts video kartları</span>
+              </div>
+              <span class="switch">
+                <input type="checkbox" id="opt-ct-shorts" />
+                <span class="slider"></span>
+              </span>
+            </label>
+
+            <label class="toggle-row">
+              <div>
+                <strong>Canlı Yayınlar</strong>
+                <span>Şu anda canlı yayında olan (CANLI / LIVE) akışlar</span>
+              </div>
+              <span class="switch">
+                <input type="checkbox" id="opt-ct-live" />
+                <span class="slider"></span>
+              </span>
+            </label>
+
+            <label class="toggle-row">
+              <div>
+                <strong>Canlı Yayın Tekrarları (VOD)</strong>
+                <span>Sona ermiş canlı yayın kayıtları ("... önce yayınlandı" / "Streamed ... ago")</span>
+              </div>
+              <span class="switch">
+                <input type="checkbox" id="opt-ct-replays" />
+                <span class="slider"></span>
+              </span>
+            </label>
+
+            <label class="toggle-row">
+              <div>
+                <strong>Yaklaşan &amp; İlk Gösterim</strong>
+                <span>Henüz başlamamış planlı yayınlar ve Premiere videolar</span>
+              </div>
+              <span class="switch">
+                <input type="checkbox" id="opt-ct-upcoming" />
+                <span class="slider"></span>
+              </span>
+            </label>
+
+            <label class="toggle-row">
+              <div>
+                <strong>Mix &amp; Oynatma Listeleri</strong>
+                <span>YouTube Mix/Miks kartları ve önerilen oynatma listeleri</span>
+              </div>
+              <span class="switch">
+                <input type="checkbox" id="opt-ct-mix" />
+                <span class="slider"></span>
+              </span>
+            </label>
+
+            <label class="toggle-row">
+              <div>
+                <strong>Üyelere Özel İçerikler</strong>
+                <span>Yalnızca kanal üyelerine açık rozetli videolar</span>
+              </div>
+              <span class="switch">
+                <input type="checkbox" id="opt-ct-members" />
+                <span class="slider"></span>
+              </span>
+            </label>
+
+            <div class="watched-block">
+              <label class="toggle-row">
+                <div>
+                  <strong>İzlenmiş Videolar</strong>
+                  <span>Kırmızı izlenme ilerleme çubuğuna sahip videoları filtrele</span>
+                </div>
+                <span class="switch">
+                  <input type="checkbox" id="opt-ct-watched" />
+                  <span class="slider"></span>
+                </span>
+              </label>
+              <div id="watched-threshold-row" class="range-row">
+                <label for="opt-watched-pct">
+                  Minimum izlenme yüzdesi eşiği: <strong id="watched-pct-label">%10</strong>
+                </label>
+                <input type="range" id="opt-watched-pct" min="0" max="100" step="5" value="10" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="../shared/categories.js"></script>
+  <script src="../shared/defaults.js"></script>
+  <script src="../shared/parsers.js"></script>
+  <script src="../shared/filter-engine.js"></script>
+  <script src="../shared/storage.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>
