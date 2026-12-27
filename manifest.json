@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "YouTube Kapsamlı Filtre",
   "version": "1.2.0",
-  "description": "YouTube ana sayfa ve video yan önerilerinde anahtar kelime/Regex, kategori, süre, izlenme, tarih, canlı tekrarları, içerik türü ve çoklu profil tabanlı kapsamlı filtreleme.",
+  "description": "YouTube ana sayfa ve önerilerde kelime/Regex, kategori, süre, izlenme, tarih, canlı tekrarı ve profil tabanlı filtre.",
   "permissions": [
     "storage"
   ],
