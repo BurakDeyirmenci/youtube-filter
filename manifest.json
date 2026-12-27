@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
-  "name": "YouTube Kapsamlı Filtre",
-  "version": "1.2.0",
+  "name": "YouTube için Öneri Filtresi",
+  "version": "1.2.1",
   "description": "YouTube ana sayfa ve önerilerde kelime/Regex, kategori, süre, izlenme, tarih, canlı tekrarı ve profil tabanlı filtre.",
   "permissions": [
     "storage"
@@ -13,7 +13,7 @@
   },
   "action": {
     "default_popup": "src/popup/popup.html",
-    "default_title": "YouTube Kapsamlı Filtre",
+    "default_title": "YouTube için Öneri Filtresi",
     "default_icon": {
       "16": "icons/icon16.png",
       "48": "icons/icon48.png",

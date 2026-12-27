@@ -1,9 +1,9 @@
-# Gizlilik Politikası (Privacy Policy) — YouTube Kapsamlı Filtre
+# Gizlilik Politikası (Privacy Policy) — YouTube için Öneri Filtresi
 
 **Son güncelleme:** 2026-12-27
 
 ## Toplanan Veriler
-**YouTube Kapsamlı Filtre** eklentisi **hiçbir kişisel veriyi toplamaz, satmaz, üçüncü taraf sunuculara göndermez veya izlemez.**
+**YouTube için Öneri Filtresi** eklentisi **hiçbir kişisel veriyi toplamaz, satmaz, üçüncü taraf sunuculara göndermez veya izlemez.**
 
 ## Yerel Depolama (`storage` izni)
 - Eklenti yalnızca `chrome.storage.local` alanını kullanır.

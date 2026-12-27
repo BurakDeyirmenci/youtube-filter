@@ -1,4 +1,4 @@
-# YouTube Kapsamlı Filtre (v1.2.0 — Chrome / Brave Eklentisi)
+# YouTube için Öneri Filtresi (v1.2.1 — Chrome / Brave Eklentisi)
 
 YouTube **Ana Sayfa akışı (Home feed)** ve **video yan önerilerinde (Up Next)** sıfır derleme gerektiren, saf Vanilla JS + Manifest V3 tabanlı kapsamlı filtreleme eklentisi.
 
